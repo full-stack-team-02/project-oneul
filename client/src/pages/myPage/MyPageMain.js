@@ -5,7 +5,7 @@ import { faAngleRight, faUserPen } from "@fortawesome/free-solid-svg-icons";
 import S from "./style";
 import { useDispatch, useSelector } from "react-redux";
 import { setUserLogout } from "../../feature/login/logInSlice";
-import { API_URL } from "../../shared/api/apiSlice";
+import { API_URL, apiSlice } from "../../shared/api/apiSlice";
 
 const MyPageMain = () => {
     const navigate = useNavigate();
@@ -101,6 +101,9 @@ const MyPageMain = () => {
     const handleLogout = async () => {
         try {
             await logoutApi();
+            // 토큰과 이전 사용자의 API 캐시를 남기지 않는다
+            localStorage.removeItem("token");
+            dispatch(apiSlice.util.resetApiState());
             dispatch(setUserLogout(null, false));
             navigate("/logIn"); // 로그인 페이지로 리디렉션
         } catch (error) {

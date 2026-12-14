@@ -1,9 +1,7 @@
 import mongoose from "mongoose";
-import Reaction from "../../models/reactionSchema.js";
+import Reaction, { REACTION_TYPES } from "../../models/reactionSchema.js";
 import OurToday from "../../models/ourTodaySchema.js";
 import { buildPostPipeline } from "./postQueryBuilder.js";
-
-const VALID_REACTIONS = ["heart", "like", "smile", "sad", "angry"];
 
 // 토글이 아니라 클라이언트가 원하는 상태(reacted)로 맞춘다: 같은 요청을 여러 번 보내도 결과가 같다
 const setOurTodayReaction = async (req, res) => {
@@ -11,7 +9,7 @@ const setOurTodayReaction = async (req, res) => {
         const { id, reactionType, reacted } = req.body;
         const userEmail = req.user.email;
 
-        if (!VALID_REACTIONS.includes(reactionType)) {
+        if (!REACTION_TYPES.includes(reactionType)) {
             return res.status(400).json({
                 message: "유효하지 않은 reaction type 입니다.",
             });

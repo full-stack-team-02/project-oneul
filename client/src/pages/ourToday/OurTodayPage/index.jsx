@@ -3,7 +3,6 @@ import styled from "styled-components";
 import TabMenu from "../../../feature/post/ui/TabMenu/TabMenu";
 import PostCard from "../../../feature/post/ui/PostCard/PostCard";
 import CommentBS from "../../../feature/comment/ui/CommentBS";
-import DeleteConfirmModal from "../../../feature/modal/ui/DeleteConfirmModal";
 import { useSelector } from "react-redux";
 import { useGetPostsQuery } from "../../../feature/post/api/postApi";
 
@@ -11,13 +10,13 @@ const OurToday = () => {
     const { tab } = useSelector((s) => s.post);
     const { currentUser } = useSelector((s) => s.login);
 
-    const { data: posts = [], isLoading } = useGetPostsQuery({
-        type: tab,
-        email: currentUser.email,
-    });
+    // 새로고침 직후 사용자 정보가 오기 전에 email 없는 캐시로 한 번 더 요청하지 않도록 skip
+    const { data: posts = [], isLoading } = useGetPostsQuery(
+        { type: tab, email: currentUser.email },
+        { skip: !currentUser.email },
+    );
 
     if (isLoading) return <div>로딩중...</div>;
-    console.log("posts 데이터:", posts);
     return (
         <>
             <TabMenu />
@@ -28,7 +27,7 @@ const OurToday = () => {
                     </li>
                 ))}
             </PostList>
-            <DeleteConfirmModal />
+            {/* 삭제 모달은 CommentBS 안에서 렌더된다 */}
             <CommentBS />
         </>
     );

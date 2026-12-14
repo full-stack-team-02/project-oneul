@@ -1,4 +1,4 @@
-const REACTION_TYPES = ["heart", "like", "smile", "sad", "angry"];
+import { REACTION_TYPES } from "../../models/reactionSchema.js";
 
 export const buildPostPipeline = (email, isMineOnly = false) => {
     const pipeline = [];
@@ -56,8 +56,9 @@ export const buildPostPipeline = (email, isMineOnly = false) => {
                                 $sum: 1,
                             },
 
-                            users: {
-                                $push: "$userEmail",
+                            // 사용자 이메일 목록을 모으지 않고 내가 눌렀는지만 계산
+                            reacted: {
+                                $max: { $eq: ["$userEmail", email] },
                             },
                         },
                     },
@@ -121,14 +122,9 @@ export const buildPostPipeline = (email, isMineOnly = false) => {
                                             },
 
                                             reacted: {
-                                                $in: [
-                                                    email,
-                                                    {
-                                                        $ifNull: [
-                                                            "$$matchedReaction.users",
-                                                            [],
-                                                        ],
-                                                    },
+                                                $ifNull: [
+                                                    "$$matchedReaction.reacted",
+                                                    false,
                                                 ],
                                             },
                                         },

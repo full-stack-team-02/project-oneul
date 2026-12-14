@@ -41,14 +41,7 @@ const getOurTodayPost = async (req, res) => {
     try {
         const { email } = req.user;
 
-        const pipeline = [
-            ...buildPostPipeline(email),
-            {
-                $sort: {
-                    _id: -1,
-                },
-            },
-        ];
+        const pipeline = [{ $sort: { _id: -1 } }, ...buildPostPipeline(email)];
 
         const posts = await OurToday.aggregate(pipeline);
 
@@ -65,10 +58,8 @@ const getMyTodayPost = async (req, res) => {
         const { email } = req.user;
 
         const pipeline = [
+            { $sort: { _id: -1 } },
             ...buildPostPipeline(email, true),
-            {
-                $sort: { _id: -1 },
-            },
         ];
 
         const posts = await OurToday.aggregate(pipeline);
@@ -160,11 +151,8 @@ const getOurTodayBestPost = async (req, res) => {
                 $limit: 1,
             },
 
-            // 불필요 필드 제거 (optional)
             {
                 $project: {
-                    comments: 0,
-                    reactionDocs: 0,
                     heartCount: 0,
                 },
             },

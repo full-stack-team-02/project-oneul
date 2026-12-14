@@ -2,8 +2,9 @@ import React from "react";
 import styled from "styled-components";
 import CommentBtn from "../../CommentBtn";
 import ReactionBtn from "../../../../reaction/ReactionBtn";
+import { iconMap } from "../../../../../shared/config/iconMap";
 
-const reactionTypes = ["heart", "like", "smile", "sad", "angry"];
+const reactionTypes = Object.keys(iconMap);
 
 const PostAction = ({ postId, reactions, commentCnt, email }) => {
     return (

@@ -14,8 +14,8 @@ const searchKeyword = async (req, res) => {
     try {
         const posts = await OurToday.aggregate([
             { $match: { content: { $regex: escapeRegex(value), $options: "i" } } },
-            ...buildPostPipeline(req.user.email),
             { $sort: { _id: -1 } },
+            ...buildPostPipeline(req.user.email),
         ]);
 
         res.json(posts);

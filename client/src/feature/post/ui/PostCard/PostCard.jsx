@@ -5,8 +5,9 @@ import { PostContent } from "./PostContent";
 import PostAction from "./PostAction";
 import { IMAGE_URL } from "../../../../shared/api/apiSlice";
 import { useSelector } from "react-redux";
+import { iconMap } from "../../../../shared/config/iconMap";
 
-const reactionTypes = ["heart", "like", "smile", "sad", "angry"];
+const reactionTypes = Object.keys(iconMap);
 
 const PostCard = ({ post, keyword }) => {
     const currentUser = useSelector((state) => state.login.currentUser);
