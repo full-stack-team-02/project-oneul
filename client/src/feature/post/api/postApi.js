@@ -69,12 +69,14 @@ export const postApi = apiSlice.injectEndpoints({
 
         // Reaction 토글
         toggleReaction: builder.mutation({
-            query: ({ type, postId }) => ({
+            // reacted는 현재 상태, 서버에는 바꾸고 싶은 상태(!reacted)를 보낸다
+            query: ({ type, postId, reacted }) => ({
                 url: "/ourToday/reaction",
                 method: "PUT",
                 body: {
                     id: postId,
                     reactionType: type,
+                    reacted: !reacted,
                 },
             }),
 

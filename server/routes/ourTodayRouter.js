@@ -1,5 +1,5 @@
 import express from "express";
-import { toggleOurTodayReaction } from "../controller/ourTodayPost/reaction.js";
+import { setOurTodayReaction } from "../controller/ourTodayPost/reaction.js";
 import { authenticateToken } from "../controller/myMind/authenticateToken.js";
 import {
     createPostOurToday,
@@ -29,7 +29,7 @@ ourTodayRouter.put("/update", updateOurTodayPost);
 ourTodayRouter.delete("/delete", deleteOurTodayPost);
 
 // 리액션
-ourTodayRouter.put("/reaction", authenticateToken, toggleOurTodayReaction);
+ourTodayRouter.put("/reaction", authenticateToken, setOurTodayReaction);
 
 // 댓글
 ourTodayRouter.get("/checkPostComment/:postId", getOurTodayComment);
