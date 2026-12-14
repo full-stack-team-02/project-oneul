@@ -4,7 +4,6 @@ import { authenticateToken } from "../controller/search/authenticateToken.js";
 
 const searchRouter = express.Router();
 
-// searchRouter.get("/", authenticateToken, searchKeyword);
-searchRouter.get("/", searchKeyword);
+searchRouter.get("/", authenticateToken, searchKeyword);
 
 export default searchRouter;

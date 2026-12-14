@@ -48,7 +48,7 @@ const JWTVerify = async (jwtPayload, done) => {
         // payload의 email값으로 유저의 데이터를 조회한다.
         const user = await User.findOne({ email: jwtPayload.email });
         if (!user) {
-            done(null, false, { reason: "올바르지 않은 인증 정보입니다." });
+            return done(null, false, { reason: "올바르지 않은 인증 정보입니다." });
         }
         return done(null, user);
     } catch (error) {

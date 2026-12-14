@@ -1,5 +1,8 @@
 import { Schema, model } from "mongoose";
 
+// 리액션 종류의 기준. controller와 집계 파이프라인이 이 값을 가져다 쓴다
+export const REACTION_TYPES = ["heart", "like", "smile", "sad", "angry"];
+
 const reactionSchema = new Schema(
     {
         postId: {
@@ -18,7 +21,7 @@ const reactionSchema = new Schema(
 
         type: {
             type: String,
-            enum: ["heart", "like", "smile", "sad", "angry"],
+            enum: REACTION_TYPES,
             required: true,
             index: true,
         },

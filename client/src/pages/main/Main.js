@@ -77,7 +77,6 @@ const Main = () => {
     const { data: postData } = useGetBestPostQuery(email, {
         skip: !email,
     });
-    console.log("dDDd", postData);
 
     return (
         <>

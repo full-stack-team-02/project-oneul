@@ -5,8 +5,6 @@ import { iconMap } from "../../../shared/config/iconMap";
 import { useToggleReaction } from "../model/useToggleReaction";
 
 const ReactionBtn = ({ postId, type, count, reacted }) => {
-    // const [isActive, setIsActive] = useState(reacted);
-    // const [cnt, setCnt] = useState(count);
     const { handleToggleReaction, isLoading } = useToggleReaction({
         postId,
         type,
@@ -15,22 +13,6 @@ const ReactionBtn = ({ postId, type, count, reacted }) => {
 
     const icon = reacted ? iconMap[type].solid : iconMap[type].regular;
     const color = iconMap[type].color;
-    // const handleClick = async () => {
-    //     // optimistic update
-    //     setIsActive((prev) => !prev);
-    //     setCnt((prev) => (isActive ? prev - 1 : prev + 1));
-
-    //     // try {
-    //     //   await axios.post(`/api/reaction/toggle`, {
-    //     //     postId,
-    //     //     type
-    //     //   });
-    //     // } catch (e) {
-    //     //   // 실패 시 롤백
-    //     //   setIsActive(prev => !prev);
-    //     //   setCnt(prev => (isActive ? prev + 1 : prev - 1));
-    //     // }
-    // };
 
     return (
         <Reaction
