@@ -4,13 +4,9 @@ export const postApi = apiSlice.injectEndpoints({
     endpoints: (builder) => ({
         // 게시글 조회
         getPosts: builder.query({
-            query: ({ type, email }) => {
-                if (type === "mine") {
-                    return `/ourToday/posts/me?email=${email}`;
-                }
-
-                return `/ourToday/posts?email=${email}`;
-            },
+            // email은 서버로 보내지 않고 사용자별 캐시를 나누는 키로만 쓴다 (사용자는 토큰으로 확인)
+            query: ({ type }) =>
+                type === "mine" ? "/ourToday/posts/me" : "/ourToday/posts",
 
             providesTags: (result) =>
                 result
@@ -26,7 +22,7 @@ export const postApi = apiSlice.injectEndpoints({
 
         // 베스트 게시글 조회
         getBestPost: builder.query({
-            query: (email) => `/ourToday/posts/best?email=${email}`,
+            query: () => "/ourToday/posts/best",
             providesTags: (result) =>
                 result ? [{ type: "Post", id: result._id }] : [],
         }),
@@ -73,12 +69,11 @@ export const postApi = apiSlice.injectEndpoints({
 
         // Reaction 토글
         toggleReaction: builder.mutation({
-            query: ({ type, postId, userEmail }) => ({
+            query: ({ type, postId }) => ({
                 url: "/ourToday/reaction",
                 method: "PUT",
                 body: {
                     id: postId,
-                    userEmail,
                     reactionType: type,
                 },
             }),

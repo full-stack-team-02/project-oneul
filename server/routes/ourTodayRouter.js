@@ -1,5 +1,6 @@
 import express from "express";
 import { toggleOurTodayReaction } from "../controller/ourTodayPost/reaction.js";
+import { authenticateToken } from "../controller/myMind/authenticateToken.js";
 import {
     createPostOurToday,
     deleteOurTodayPost,
@@ -18,17 +19,17 @@ import {
 const ourTodayRouter = express.Router();
 
 // 인기 게시글
-ourTodayRouter.get("/posts/best", getOurTodayBestPost);
+ourTodayRouter.get("/posts/best", authenticateToken, getOurTodayBestPost);
 
 // 게시글
-ourTodayRouter.get("/posts", getOurTodayPost);
-ourTodayRouter.get("/posts/me", getMyTodayPost);
+ourTodayRouter.get("/posts", authenticateToken, getOurTodayPost);
+ourTodayRouter.get("/posts/me", authenticateToken, getMyTodayPost);
 ourTodayRouter.post("/write", createPostOurToday);
 ourTodayRouter.put("/update", updateOurTodayPost);
 ourTodayRouter.delete("/delete", deleteOurTodayPost);
 
 // 리액션
-ourTodayRouter.put("/reaction", toggleOurTodayReaction);
+ourTodayRouter.put("/reaction", authenticateToken, toggleOurTodayReaction);
 
 // 댓글
 ourTodayRouter.get("/checkPostComment/:postId", getOurTodayComment);

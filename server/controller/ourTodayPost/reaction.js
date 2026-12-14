@@ -4,7 +4,8 @@ const VALID_REACTIONS = ["heart", "like", "smile", "sad", "angry"];
 
 const toggleOurTodayReaction = async (req, res) => {
     try {
-        const { id, userEmail, reactionType } = req.body;
+        const { id, reactionType } = req.body;
+        const userEmail = req.user.email;
 
         if (!VALID_REACTIONS.includes(reactionType)) {
             return res.status(400).json({

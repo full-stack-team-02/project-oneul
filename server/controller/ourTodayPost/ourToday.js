@@ -39,7 +39,7 @@ const createPostOurToday = async (req, res) => {
 // 게시글의 데이터 정보를 response에 담아줄 함수
 const getOurTodayPost = async (req, res) => {
     try {
-        const { email } = req.query;
+        const { email } = req.user;
 
         const pipeline = [
             ...buildPostPipeline(email),
@@ -62,7 +62,7 @@ const getOurTodayPost = async (req, res) => {
 
 const getMyTodayPost = async (req, res) => {
     try {
-        const { email } = req.query;
+        const { email } = req.user;
 
         const pipeline = [
             ...buildPostPipeline(email, true),
@@ -133,7 +133,7 @@ const deleteOurTodayPost = async (req, res) => {
 
 const getOurTodayBestPost = async (req, res) => {
     try {
-        const { email } = req.query;
+        const { email } = req.user;
 
         const pipeline = [
             ...buildPostPipeline(email),
