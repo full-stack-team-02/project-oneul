@@ -27,6 +27,17 @@ export const postApi = apiSlice.injectEndpoints({
                 result ? [{ type: "Post", id: result._id }] : [],
         }),
 
+        // 게시글 검색: 목록과 같은 태그를 제공해 리액션/수정/삭제 시 함께 갱신된다
+        searchPosts: builder.query({
+            // email은 사용자별 캐시를 나누는 키로만 쓴다
+            query: ({ keyword }) =>
+                `/search?value=${encodeURIComponent(keyword)}`,
+            providesTags: (result) => [
+                ...(result ?? []).map((post) => ({ type: "Post", id: post._id })),
+                { type: "Post", id: "LIST" },
+            ],
+        }),
+
         // 게시글 생성
         createPost: builder.mutation({
             query: (body) => ({
@@ -80,7 +91,7 @@ export const postApi = apiSlice.injectEndpoints({
                 },
             }),
 
-            // 목록 전체를 다시 받지 않고, 이 게시글을 가진 캐시(목록 all/mine, 베스트)만 직접 고친다
+            // 목록 전체를 다시 받지 않고, 이 게시글을 가진 캐시(목록 all/mine, 베스트, 검색)만 직접 고친다
             async onQueryStarted(
                 { postId, type, reacted },
                 { dispatch, getState, queryFulfilled },
@@ -90,7 +101,9 @@ export const postApi = apiSlice.injectEndpoints({
                         { type: "Post", id: postId },
                     ])
                     .filter(({ endpointName }) =>
-                        ["getPosts", "getBestPost"].includes(endpointName),
+                        ["getPosts", "getBestPost", "searchPosts"].includes(
+                            endpointName,
+                        ),
                     );
 
                 const patchAll = (recipe) =>
@@ -135,6 +148,7 @@ export const postApi = apiSlice.injectEndpoints({
 export const {
     useGetPostsQuery,
     useGetBestPostQuery,
+    useSearchPostsQuery,
     useCreatePostMutation,
     useUpdatePostMutation,
     useDeletePostMutation,

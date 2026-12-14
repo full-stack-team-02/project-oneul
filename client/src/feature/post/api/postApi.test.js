@@ -87,3 +87,21 @@ test("401: 토큰·로그인 상태·캐시를 비우고 로그인 화면으로 
     expect(store.getState().api.queries).toEqual({});
     expect(window.location.replace).toHaveBeenCalledWith("/logIn");
 });
+
+test("검색 결과 캐시도 리액션 변경이 반영된다", async () => {
+    global.fetch = jest.fn(async () => json(200, [post("p1")]));
+    await store.dispatch(postApi.endpoints.searchPosts.initiate({ keyword: "a(b", email: "a" }));
+    const [searchReq] = global.fetch.mock.calls[0];
+    expect(searchReq.url).toBe("http://localhost:8000/search?value=a(b");
+
+    global.fetch = jest.fn(async () =>
+        json(200, { postId: "p1", reactions: reactions(1, true) }),
+    );
+    await store.dispatch(
+        postApi.endpoints.toggleReaction.initiate({ postId: "p1", type: "heart", reacted: false }),
+    );
+    const searched = postApi.endpoints.searchPosts.select({ keyword: "a(b", email: "a" })(
+        store.getState(),
+    ).data[0];
+    expect(searched.reactions.heart).toEqual({ count: 1, reacted: true });
+});

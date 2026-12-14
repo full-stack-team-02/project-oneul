@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import EmptyPostAlarm from "./EmptyPostAlarm";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { API_URL } from "../../shared/api/apiSlice";
+import { useSelector } from "react-redux";
+import { useSearchPostsQuery } from "../../feature/post/api/postApi";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import styled from "styled-components";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
@@ -9,35 +10,15 @@ import PostCard from "../../feature/post/ui/PostCard/PostCard";
 import CommentBS from "../../feature/comment/ui/CommentBS";
 
 const SearchPage = () => {
-    const [searchPosts, setSearchPosts] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const keyword = searchParams.get("value") || "";
+    const { currentUser } = useSelector((s) => s.login);
 
-    useEffect(() => {
-        if (!keyword) return;
-
-        const getPosts = async () => {
-            setIsLoading(true);
-
-            try {
-                const response = await fetch(
-                    `${API_URL}/search?value=${keyword}`,
-                );
-
-                const data = await response.json();
-
-                setSearchPosts(data);
-            } catch (error) {
-                console.error("Failed to fetch search results:", error);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        getPosts();
-    }, [keyword]);
+    const { data: searchPosts = [], isLoading } = useSearchPostsQuery(
+        { keyword, email: currentUser.email },
+        { skip: !keyword },
+    );
 
     if (isLoading) return <div>로딩중...</div>;
 

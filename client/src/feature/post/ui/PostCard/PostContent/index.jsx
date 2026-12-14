@@ -3,7 +3,9 @@ import styled from "styled-components";
 export const PostContent = ({ children, keyword }) => {
     if (!keyword) return <Content>{children}</Content>;
 
-    const parts = children.split(new RegExp(`(${keyword})`, "gi"));
+    // 검색어를 글자 그대로 찾도록 정규식 특수문자 escape (서버 검색과 동일)
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const parts = children.split(new RegExp(`(${escaped})`, "gi"));
     return (
         <Content>
             {parts.map((part, i) =>
