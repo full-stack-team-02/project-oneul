@@ -67,7 +67,7 @@ export const postApi = apiSlice.injectEndpoints({
             invalidatesTags: [{ type: "Post", id: "LIST" }],
         }),
 
-        // Reaction 토글
+        // Reaction 상태 변경
         toggleReaction: builder.mutation({
             // reacted는 현재 상태, 서버에는 바꾸고 싶은 상태(!reacted)를 보낸다
             query: ({ type, postId, reacted }) => ({
@@ -80,49 +80,52 @@ export const postApi = apiSlice.injectEndpoints({
                 },
             }),
 
-            invalidatesTags: (_, __, { postId }) => [
-                { type: "Post", id: postId },
-            ],
-
+            // 목록 전체를 다시 받지 않고, 이 게시글을 가진 캐시(목록 all/mine, 베스트)만 직접 고친다
             async onQueryStarted(
-                { postId, type, reacted, userEmail, tab, email },
-                { dispatch, queryFulfilled },
+                { postId, type, reacted },
+                { dispatch, getState, queryFulfilled },
             ) {
-                // ourToday 목록 캐시 optimistic update
-                const postsPatch = dispatch(
-                    postApi.util.updateQueryData(
-                        "getPosts",
-                        { type: tab, email },
-                        (draft) => {
-                            const post = draft.find((p) => p._id === postId);
+                const caches = postApi.util
+                    .selectInvalidatedBy(getState(), [
+                        { type: "Post", id: postId },
+                    ])
+                    .filter(({ endpointName }) =>
+                        ["getPosts", "getBestPost"].includes(endpointName),
+                    );
 
-                            if (!post) return;
+                const patchAll = (recipe) =>
+                    caches.map(({ endpointName, originalArgs }) =>
+                        dispatch(
+                            postApi.util.updateQueryData(
+                                endpointName,
+                                originalArgs,
+                                (draft) => {
+                                    const posts = Array.isArray(draft)
+                                        ? draft
+                                        : [draft];
+                                    const post = posts.find(
+                                        (p) => p?._id === postId,
+                                    );
+                                    if (post?.reactions) recipe(post);
+                                },
+                            ),
+                        ),
+                    );
 
-                            post.reactions[type].count += reacted ? -1 : 1;
-                            post.reactions[type].reacted = !reacted;
-                        },
-                    ),
-                );
-
-                // bestPost 캐시 optimistic update
-                const bestPostPatch = dispatch(
-                    postApi.util.updateQueryData(
-                        "getBestPost",
-                        email,
-                        (draft) => {
-                            if (!draft || draft._id !== postId) return;
-
-                            draft.reactions[type].count += reacted ? -1 : 1;
-                            draft.reactions[type].reacted = !reacted;
-                        },
-                    ),
-                );
+                // optimistic update
+                const patches = patchAll((post) => {
+                    post.reactions[type].count += reacted ? -1 : 1;
+                    post.reactions[type].reacted = !reacted;
+                });
 
                 try {
-                    await queryFulfilled;
+                    const { data } = await queryFulfilled;
+                    // 서버가 돌려준 최신 집계로 덮어써서 다른 사용자의 변경까지 반영
+                    patchAll((post) => {
+                        post.reactions = data.reactions;
+                    });
                 } catch {
-                    postsPatch.undo();
-                    bestPostPatch.undo();
+                    patches.forEach((patch) => patch.undo());
                 }
             },
         }),
